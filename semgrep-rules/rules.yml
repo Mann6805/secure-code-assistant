@@ -1,0 +1,81 @@
+rules:
+  # Hardcoded Secrets
+  - id: js-hardcoded-secret
+    languages: [javascript, typescript]
+    message: "Hardcoded secret detected. Use environment variables instead."
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $VAR = "$SECRET"
+      - pattern: |
+          $VAR = '$SECRET'
+
+  - id: py-hardcoded-secret
+    languages: [python]
+    message: "Hardcoded secret detected. Use environment variables instead."
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          $VAR = "$SECRET"
+      - pattern: |
+          $VAR = '$SECRET'
+
+  # Missing Authorization (Python)
+  - id: py-missing-auth
+    languages: [python]
+    message: "Possible missing authorization check in function. Add explicit auth/role check."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          def $FUNC(...):
+              $BODY
+      - pattern-not: |
+          def $FUNC(...):
+              if current_user.is_admin:
+                  $BODY
+
+  - id: js-missing-auth
+    languages: [javascript, typescript]
+    message: "Possible missing authorization check in function. Add explicit auth/role check."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          function $FUNC(...){
+              $BODY
+          }
+      - pattern-not: |
+          function $FUNC(...){
+              if (currentUser.isAdmin) {
+                  $BODY
+              }
+          }
+
+  # Sensitive functions in JS/TS
+  - id: js-sensitive-functions
+    languages: [javascript, typescript]
+    message: "Sensitive function may require authorization check."
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          deleteUser($ARGS)
+      - pattern: |
+          transferFunds($ARGS)
+      - pattern: |
+          updatePassword($ARGS)
+      - pattern: |
+          adminAction($ARGS)
+
+  # Sensitive functions in Python
+  - id: py-sensitive-functions
+    languages: [python]
+    message: "Sensitive function may require authorization check."
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          delete_user($ARGS)
+      - pattern: |
+          transfer_funds($ARGS)
+      - pattern: |
+          update_password($ARGS)
+      - pattern: |
+          admin_action($ARGS)
